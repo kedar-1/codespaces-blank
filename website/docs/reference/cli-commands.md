@@ -36,54 +36,103 @@ hermes [global-options] <command> [subcommand/options]
 
 | Command | Purpose |
 |---------|---------|
-| `hermes chat` | Interactive or one-shot chat with the agent. |
-| `hermes model` | Interactively choose the default provider and model. |
-| `hermes fallback` | Manage fallback providers tried when the primary model errors. |
-| `hermes gateway` | Run or manage the messaging gateway service. |
-| `hermes proxy` | Local OpenAI-compatible proxy that attaches OAuth provider credentials. See [Subscription Proxy](../user-guide/features/subscription-proxy.md). |
-| `hermes lsp` | Manage Language Server Protocol integration (semantic diagnostics for write_file/patch). |
-| `hermes setup` | Interactive setup wizard for all or part of the configuration. |
-| `hermes whatsapp` | Configure and pair the WhatsApp bridge. |
-| `hermes slack` | Slack helpers (currently: generate the app manifest with every command as a native slash). |
-| `hermes auth` | Manage credentials — add, list, remove, reset, set strategy. Handles OAuth flows for Codex/Nous/Anthropic. |
-| `hermes login` / `logout` | **Deprecated** — use `hermes auth` instead. |
-| `hermes send` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
-| `hermes secrets` | Manage external secret sources (currently Bitwarden Secrets Manager) for pulling API keys at process startup instead of from `~/.hermes/.env`. |
-| `hermes migrate` | Diagnose and (optionally) rewrite `config.yaml` to replace references to retired models or deprecated settings (e.g. `migrate xai`). |
-| `hermes status` | Show agent, auth, and platform status. |
-| `hermes cron` | Inspect and tick the cron scheduler. |
-| `hermes kanban` | Multi-profile collaboration board (tasks, links, dispatcher). |
-| `hermes webhook` | Manage dynamic webhook subscriptions for event-driven activation. |
-| `hermes hooks` | Inspect, approve, or remove shell-script hooks declared in `config.yaml`. |
-| `hermes doctor` | Diagnose config and dependency issues. |
-| `hermes security audit` | On-demand supply-chain audit (OSV.dev) for the venv, plugin requirements, and pinned MCP servers. |
-| `hermes dump` | Copy-pasteable setup summary for support/debugging. |
-| `hermes debug` | Debug tools — upload logs and system info for support. |
-| `hermes backup` | Back up Hermes home directory to a zip file. |
-| `hermes checkpoints` | Inspect / prune / clear `~/.hermes/checkpoints/` (the shadow store used by `/rollback`). Run with no args for a status overview. |
-| `hermes import` | Restore a Hermes backup from a zip file. |
-| `hermes logs` | View, tail, and filter agent/gateway/error log files. |
-| `hermes config` | Show, edit, migrate, and query configuration files. |
-| `hermes pairing` | Approve or revoke messaging pairing codes. |
-| `hermes skills` | Browse, install, publish, audit, and configure skills. |
-| `hermes bundles` | Group several skills under a single `/<name>` slash command. See [Skill Bundles](../user-guide/features/skills.md#skill-bundles). |
-| `hermes curator` | Background skill maintenance — status, run, pause, pin. See [Curator](../user-guide/features/curator.md). |
-| `hermes memory` | Configure external memory provider. Plugin-specific subcommands (e.g. `hermes honcho`) register automatically when their provider is active. |
-| `hermes acp` | Run Hermes as an ACP server for editor integration. |
-| `hermes mcp` | Manage MCP server configurations and run Hermes as an MCP server. |
-| `hermes plugins` | Manage Hermes Agent plugins (install, enable, disable, remove). |
-| `hermes portal` | Nous Portal status, subscription link, and Tool Gateway routing. See [Tool Gateway](../user-guide/features/tool-gateway.md). |
-| `hermes tools` | Configure enabled tools per platform. |
-| `hermes computer-use` | Install or check the cua-driver backend (macOS Computer Use). |
-| `hermes sessions` | Browse, export, prune, rename, and delete sessions. |
-| `hermes insights` | Show token/cost/activity analytics. |
-| `hermes claw` | OpenClaw migration helpers. |
-| `hermes dashboard` | Launch the web dashboard for managing config, API keys, and sessions. |
-| `hermes profile` | Manage profiles — multiple isolated Hermes instances. |
-| `hermes completion` | Print shell completion scripts (bash/zsh/fish). |
-| `hermes version` | Show version information. |
-| `hermes update` | Pull latest code and reinstall dependencies (git installs), or check PyPI and `pip install --upgrade` (pip installs). `--check` previews without installing; `--backup` takes a pre-pull `HERMES_HOME` snapshot. |
-| `hermes uninstall` | Remove Hermes from the system. |
+| `[hermes acp](#hermes-acp)` | Run Hermes as an ACP server for editor integration. |
+| `[hermes auth](#hermes-auth)` | Manage credentials — add, list, remove, reset, set strategy. Handles OAuth flows for Codex/Nous/Anthropic. |
+| `[hermes backup](#hermes-backup)` | Back up Hermes home directory to a zip file. |
+| `[hermes bundles](#hermes-bundles)` | Group several skills under a single `/<name>` slash command. See [Skill Bundles](../user-guide/features/skills.md#skill-bundles). |
+| `[hermes checkpoints](#hermes-checkpoints)` | Inspect / prune / clear `~/.hermes/checkpoints/` (the shadow store used by `/rollback`). Run with no args for a status overview. |
+| `[hermes chat](#hermes-chat)` | Interactive or one-shot chat with the agent. |
+| `[hermes claw](#hermes-claw)` | OpenClaw migration helpers. |
+| `[hermes completion](#hermes-completion)` | Print shell completion scripts (bash/zsh/fish). |
+| `[hermes computer-use](#hermes-computer-use)` | Install or check the cua-driver backend (macOS Computer Use). |
+| `[hermes config](#hermes-config)` | Show, edit, migrate, and query configuration files. |
+| `[hermes cron](#hermes-cron)` | Inspect and tick the cron scheduler. |
+| `[hermes curator](#hermes-curator)` | Background skill maintenance — status, run, pause, pin. See [Curator](../user-guide/features/curator.md). |
+| `[hermes dashboard](#hermes-dashboard)` | Launch the web dashboard for managing config, API keys, and sessions. |
+| `[hermes debug](#hermes-debug)` | Debug tools — upload logs and system info for support. |
+| `[hermes doctor](#hermes-doctor)` | Diagnose config and dependency issues. |
+| `[hermes dump](#hermes-dump)` | Copy-pasteable setup summary for support/debugging. |
+| `[hermes fallback](#hermes-fallback)` | Manage fallback providers tried when the primary model errors. |
+| `[hermes gateway](#hermes-gateway)` | Run or manage the messaging gateway service. |
+| `[hermes hooks](#hermes-hooks)` | Inspect, approve, or remove shell-script hooks declared in `config.yaml`. |
+| `[hermes import](#hermes-import)` | Restore a Hermes backup from a zip file. |
+| `[hermes insights](#hermes-insights)` | Show token/cost/activity analytics. |
+| `[hermes kanban](#hermes-kanban)` | Multi-profile collaboration board (tasks, links, dispatcher). |
+| `[hermes login / logout](#hermes-login-logout)` | **Deprecated** — use `hermes auth` instead. |
+| `[hermes lsp](#hermes-lsp)` | Manage Language Server Protocol integration (semantic diagnostics for write_file/patch). |
+| `[hermes logs](#hermes-logs)` | View, tail, and filter agent/gateway/error log files. |
+| `[hermes mcp](#hermes-mcp)` | Manage MCP server configurations and run Hermes as an MCP server. |
+| `[hermes memory](#hermes-memory)` | Configure external memory provider. Plugin-specific subcommands (e.g. `hermes honcho`) register automatically when their provider is active. |
+| `[hermes model](#hermes-model)` | Interactively choose the default provider and model. |
+| `[hermes migrate](#hermes-migrate)` | Diagnose and (optionally) rewrite `config.yaml` to replace references to retired models or deprecated settings (e.g. `migrate xai`). |
+| `[hermes pairing](#hermes-pairing)` | Approve or revoke messaging pairing codes. |
+| `[hermes plugins](#hermes-plugins)` | Manage Hermes Agent plugins (install, enable, disable, remove). |
+| `[hermes portal](#hermes-portal)` | Nous Portal status, subscription link, and Tool Gateway routing. See [Tool Gateway](../user-guide/features/tool-gateway.md). |
+| `[hermes profile](#hermes-profile)` | Manage profiles — multiple isolated Hermes instances. |
+| `[hermes proxy](#hermes-proxy)` | Local OpenAI-compatible proxy that attaches OAuth provider credentials. See [Subscription Proxy](../user-guide/features/subscription-proxy.md). |
+| `[hermes send](#hermes-send)` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
+| `[hermes secrets](#hermes-secrets)` | Manage external secret sources (currently Bitwarden Secrets Manager) for pulling API keys at process startup instead of from `~/.hermes/.env`. |
+| `[hermes security](#hermes-security)` | On-demand supply-chain audit (OSV.dev) for the venv, plugin requirements, and pinned MCP servers. |
+| `[hermes sessions](#hermes-sessions)` | Browse, export, prune, rename, and delete sessions. |
+| `[hermes setup](#hermes-setup)` | Interactive setup wizard for all or part of the configuration. |
+| `[hermes skills](#hermes-skills)` | Browse, install, publish, audit, and configure skills. |
+| `[hermes slack](#hermes-slack)` | Slack helpers (currently: generate the app manifest with every command as a native slash). |
+| `[hermes status](#hermes-status)` | Show agent, auth, and platform status. |
+| `[hermes tools](#hermes-tools)` | Configure enabled tools per platform. |
+| `[hermes uninstall](#hermes-uninstall)` | Remove Hermes from the system. |
+| `[hermes update](#hermes-update)` | Pull latest code and reinstall dependencies (git installs), or check PyPI and `pip install --upgrade` (pip installs). `--check` previews without installing; `--backup` takes a pre-pull `HERMES_HOME` snapshot. |
+| `[hermes version](#hermes-version)` | Show version information. |
+| `[hermes webhook](#hermes-webhook)` | Manage dynamic webhook subscriptions for event-driven activation. |
+| `[hermes whatsapp](#hermes-whatsapp)` | Configure and pair the WhatsApp bridge. |
+
+<a id="hermes-acp"></a>
+<a id="hermes-auth"></a>
+<a id="hermes-backup"></a>
+<a id="hermes-bundles"></a>
+<a id="hermes-checkpoints"></a>
+<a id="hermes-chat"></a>
+<a id="hermes-claw"></a>
+<a id="hermes-completion"></a>
+<a id="hermes-computer-use"></a>
+<a id="hermes-config"></a>
+<a id="hermes-cron"></a>
+<a id="hermes-curator"></a>
+<a id="hermes-dashboard"></a>
+<a id="hermes-debug"></a>
+<a id="hermes-doctor"></a>
+<a id="hermes-dump"></a>
+<a id="hermes-fallback"></a>
+<a id="hermes-gateway"></a>
+<a id="hermes-hooks"></a>
+<a id="hermes-import"></a>
+<a id="hermes-insights"></a>
+<a id="hermes-kanban"></a>
+<a id="hermes-login-logout"></a>
+<a id="hermes-lsp"></a>
+<a id="hermes-logs"></a>
+<a id="hermes-mcp"></a>
+<a id="hermes-memory"></a>
+<a id="hermes-model"></a>
+<a id="hermes-migrate"></a>
+<a id="hermes-pairing"></a>
+<a id="hermes-plugins"></a>
+<a id="hermes-portal"></a>
+<a id="hermes-profile"></a>
+<a id="hermes-proxy"></a>
+<a id="hermes-send"></a>
+<a id="hermes-secrets"></a>
+<a id="hermes-security"></a>
+<a id="hermes-sessions"></a>
+<a id="hermes-setup"></a>
+<a id="hermes-skills"></a>
+<a id="hermes-slack"></a>
+<a id="hermes-status"></a>
+<a id="hermes-tools"></a>
+<a id="hermes-uninstall"></a>
+<a id="hermes-update"></a>
+<a id="hermes-version"></a>
+<a id="hermes-webhook"></a>
+<a id="hermes-whatsapp"></a>
 
 ## `hermes chat`
 
